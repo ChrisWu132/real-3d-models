@@ -6,32 +6,34 @@
 <link rel="canonical" href="https://anvolworks.com/3d-models/">
 <title>Real 3D models for AI agents</title>
 <meta name="description" content="Free CC0 3D models your coding agent can fetch by itself: furniture, plants, tools, food and props as glTF, with textures and real sizes.">
-<style>
-:root{color-scheme:light;--bg:#f4f6f1;--ink:#2e3530;--soft:#67706a;--key:#2f6b4f}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:920px;margin:0 auto;padding:56px 24px 80px}
-h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:18ch}
-p{margin:0;max-width:60ch}
-.soft{color:var(--soft)}
-canvas{display:block;width:100%;height:min(56vw,460px);margin:28px 0 8px;border-radius:8px;background:#e8ede4}
-pre{margin:28px 0 0;padding:14px 16px;background:#e8ede4;border-radius:8px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace}
-footer{margin-top:48px;color:var(--soft);font-size:15px}
-a{color:var(--key)}
-</style>
+<link rel="preload" href="/fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<style>.hero{padding:40px 0 0}.pitch{display:grid;grid-template-columns:1.15fr .85fr;gap:32px 64px;align-items:end;margin-bottom:40px}.stack>*+*{margin-top:12px}
+.two{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px 64px}
+.film{border-radius:16px;overflow:hidden;background:var(--raise)}.film canvas{display:block;width:100%;height:clamp(300px,42vw,500px);cursor:grab}
+#note{margin-top:16px}.facts{display:grid;grid-template-columns:1fr 1fr;gap:32px 48px}.facts p{margin-top:4px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:16px 0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}th{color:var(--mute);font-size:14px}td+td,th+th{text-align:right}td:last-child{font-weight:500}
+@media(max-width:860px){.pitch,.two{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
-<main>
-<nav style="font-size:15px;margin-bottom:26px"><a href="/">Video sounds</a> · <a href="/games/">Game sounds</a> · <strong>3D models</strong></nav>
-<h1>Real 3D models your agent can fetch</h1>
-<p class="soft">Tell your coding agent what the scene needs. It gets textured glTF models at real size, free for commercial use.</p>
-<canvas id="view"></canvas>
+
+<header class="wrap"><nav class="top" aria-label="Main"><a class="logo" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#a33a2a"/><path d="M6 5.5l7.5 5.5L6 16.500z" fill="#fcfaf5"/><path d="M15 7.500h1.500v7H15z" fill="#f2c14e"/></svg>Anvol Works</a><a href="/">Video<span> sounds</span></a><a href="/games/">Game<span> sounds</span></a><a href="/3d-models/" aria-current="page">3D<span> models</span></a><a href="/agent-check">Agent check</a></nav></header>
+<main class="wrap">
+<div class="hero">
+<div class="pitch"><h1>Real furniture, not grey boxes</h1>
+<div class="stack"><p class="lead">Tell your coding agent what the scene needs. It gets textured 3D models at real size, free for commercial use.</p>
+<div class="code"><pre id="add">claude mcp add --transport http real-3d-models https://anvolworks.com/3d-models/mcp</pre></div></div></div>
+<div class="film"><canvas id="view"></canvas></div>
 <p class="soft" id="note">Loading an armchair, a sofa and a table…</p>
-<pre id="add">claude mcp add --transport http real-3d-models https://anvolworks.com/3d-models/mcp</pre>
-<h2>What comes back</h2>
-<p>For each object you name: the closest textured glTF model, its real size, triangle count and a preview, plus one command that downloads every file. It works for three.js, Babylon.js, Godot and Blender. If nothing fits, it says so and lists related models.</p>
-<p>In our own test of a three.js living room, two agents needed 35 and 29 steps to find models on their own, and 11 and 16 with this connected. That is one run each.</p>
-<footer>Made by Anvol, Inc. Updated December 22, 2026. <a href="https://github.com/ChrisWu132/real-3d-models">Source on GitHub</a>. Powered by <a href="https://polyhaven.com">Poly Haven</a>. Models are CC0. Not affiliated with Poly Haven. <a href="/3d-models/privacy">Privacy</a></footer>
+</div>
+<section><div class="two"><h2>What comes back</h2><div class="facts">
+<div><h3>The closest model</h3><p class="soft">A textured glTF file with its real size, triangle count and a preview picture.</p></div>
+<div><h3>One download command</h3><p class="soft">It fetches every file for every object you named.</p></div>
+<div><h3>Your engine</h3><p class="soft">three.js, Babylon.js, Godot and Blender.</p></div>
+<div><h3>A straight answer</h3><p class="soft">If nothing fits, it says so and lists related models.</p></div>
+</div></div></section>
+<section><div class="two"><h2>Fewer steps to a finished room</h2><div><table><thead><tr><th>Steps to build a three.js living room</th><th>Alone</th><th>With this</th></tr></thead><tbody><tr><td>First agent</td><td>35</td><td>11</td></tr><tr><td>Second agent</td><td>29</td><td>16</td></tr></tbody></table><p class="small" style="margin-top:12px">Our own test. One run each, so treat it as a hint</p></div></div></section>
 </main>
+<footer class="wrap"><div class="foot"><nav aria-label="More"><a href="/agent-check">Agent check</a><a href="https://github.com/ChrisWu132/real-3d-models">GitHub</a><a href="/3d-models/privacy">Privacy</a><a href="mailto:chris@anvol.dev">chris@anvol.dev</a></nav><p>Made by Anvol, Inc. Updated December 22, 2026. Powered by <a href="https://polyhaven.com">Poly Haven</a>. Models are CC0. Not affiliated with Poly Haven.</p></div></footer>
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -40,7 +42,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 document.getElementById("add").textContent = `claude mcp add --transport http real-3d-models ${location.origin}/3d-models/mcp`;
 const note = document.getElementById("note"), canvas = document.getElementById("view");
 const items = ["armchair", "sofa", "coffee table"];
-const r = await fetch("/3d-models/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_3d_models", arguments: { items, max_triangles: 30000 } } }) }).then((r) => r.json());
+const r = await fetch("/3d-models/mcp?us=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_3d_models", arguments: { items, max_triangles: 30000 } } }) }).then((r) => r.json());
 const { models, download } = r.result.structuredContent;
 const url = Object.fromEntries([...download.matchAll(/-o "models\/([^"]+)" "([^"]+)"/g)].map((m) => [m[1], m[2]]));
 const manager = new THREE.LoadingManager();
@@ -61,7 +63,7 @@ for (const m of models) {
   x += s.x + 0.25; scene.add(g);
 }
 const c = new THREE.Box3().setFromObject(scene).getCenter(new THREE.Vector3());
-ctl.target.copy(c); const fit = () => { const a = canvas.clientWidth / canvas.clientHeight, d = (x * 0.56) / (Math.tan((16 * Math.PI) / 180) * a); cam.position.set(c.x + d * 0.12, c.y + d * 0.2, d + 0.4); ctl.update(); }; fit();
+ctl.target.copy(c); const fit = () => { const a = canvas.clientWidth / canvas.clientHeight, d = (x * 0.47) / (Math.tan((16 * Math.PI) / 180) * a); cam.position.set(c.x + d * 0.12, c.y + d * 0.2, d + 0.4); ctl.update(); }; fit();
 note.textContent = `${models.map((m) => m.name).join(", ")}. Drag to turn.`;
 const draw = () => {
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -69,5 +71,6 @@ const draw = () => {
 };
 ctl.addEventListener("change", draw); addEventListener("resize", draw); draw();
 window.loaded = models.length;
+document.querySelectorAll(".code").forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = "Copy"; b.onclick = async () => { await navigator.clipboard.writeText(c.querySelector("pre").textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); }; c.append(b); });
 </script>
 </html>
