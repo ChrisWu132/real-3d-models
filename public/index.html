@@ -26,8 +26,11 @@ a{color:var(--key)}
 <p class="soft">Tell your coding agent what the scene needs. It gets textured glTF models at real size, free for commercial use.</p>
 <canvas id="view"></canvas>
 <p class="soft" id="note">Loading an armchair, a sofa and a table…</p>
-<pre id="add"></pre>
-<footer>Powered by <a href="https://polyhaven.com">Poly Haven</a>. Models are CC0. Not affiliated with Poly Haven. <a href="/3d-models/privacy">Privacy</a></footer>
+<pre id="add">claude mcp add --transport http real-3d-models https://anvolworks.com/3d-models/mcp</pre>
+<h2>What comes back</h2>
+<p>For each object you name: the closest textured glTF model, its real size, triangle count and a preview, plus one command that downloads every file. It works for three.js, Babylon.js, Godot and Blender. If nothing fits, it says so and lists related models.</p>
+<p>In our own test of a three.js living room, two agents needed 35 and 29 steps to find models on their own, and 11 and 16 with this connected. That is one run each.</p>
+<footer>Made by Anvol, Inc. Updated December 22, 2026. <a href="https://github.com/ChrisWu132/real-3d-models">Source on GitHub</a>. Powered by <a href="https://polyhaven.com">Poly Haven</a>. Models are CC0. Not affiliated with Poly Haven. <a href="/3d-models/privacy">Privacy</a></footer>
 </main>
 <script type="module">
 import * as THREE from "three";
