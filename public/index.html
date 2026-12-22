@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real 3D models for AI agents</title>
+<meta name="description" content="Free CC0 3D models your coding agent can fetch by itself: furniture, plants, tools, food and props as glTF, with textures and real sizes.">
+<style>
+:root{color-scheme:light;--bg:#f4f6f1;--ink:#2e3530;--soft:#67706a;--key:#2f6b4f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:920px;margin:0 auto;padding:56px 24px 80px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:18ch}
+p{margin:0;max-width:60ch}
+.soft{color:var(--soft)}
+canvas{display:block;width:100%;height:min(56vw,460px);margin:28px 0 8px;border-radius:8px;background:#e8ede4}
+pre{margin:28px 0 0;padding:14px 16px;background:#e8ede4;border-radius:8px;overflow-x:auto;font:14px/1.5 ui-monospace,Menlo,monospace}
+footer{margin-top:48px;color:var(--soft);font-size:15px}
+a{color:var(--key)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<main>
+<h1>Real 3D models your agent can fetch</h1>
+<p class="soft">Tell your coding agent what the scene needs. It gets textured glTF models at real size, free for commercial use.</p>
+<canvas id="view"></canvas>
+<p class="soft" id="note">Loading an armchair, a sofa and a table…</p>
+<pre id="add"></pre>
+<footer>Powered by <a href="https://polyhaven.com">Poly Haven</a>. Models are CC0. Not affiliated with Poly Haven. <a href="/privacy.html">Privacy</a></footer>
+</main>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+document.getElementById("add").textContent = `claude mcp add --transport http real-3d-models ${location.origin}/mcp`;
+const note = document.getElementById("note"), canvas = document.getElementById("view");
+const items = ["armchair", "sofa", "coffee table"];
+const r = await fetch("/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_3d_models", arguments: { items, max_triangles: 30000 } } }) }).then((r) => r.json());
+const { models, download } = r.result.structuredContent;
+const url = Object.fromEntries([...download.matchAll(/-o "models\/([^"]+)" "([^"]+)"/g)].map((m) => [m[1], m[2]]));
+const manager = new THREE.LoadingManager();
+manager.setURLModifier((u) => url[decodeURI(u).replace(/^.*\/?m:\//, "").replace(/^\//, "")] || u);
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const cam = new THREE.PerspectiveCamera(32, 2, 0.1, 50);
+const ctl = new OrbitControls(cam, canvas);
+const loader = new GLTFLoader(manager);
+let x = 0;
+for (const m of models) {
+  const g = (await loader.loadAsync(`m:/${m.id}/${m.id}.gltf`)).scene;
+  const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3());
+  g.position.set(x - b.min.x, -b.min.y, -(b.min.z + b.max.z) / 2);
+  x += s.x + 0.25; scene.add(g);
+}
+const c = new THREE.Box3().setFromObject(scene).getCenter(new THREE.Vector3());
+ctl.target.copy(c); const fit = () => { const a = canvas.clientWidth / canvas.clientHeight, d = (x * 0.56) / (Math.tan((16 * Math.PI) / 180) * a); cam.position.set(c.x + d * 0.12, c.y + d * 0.2, d + 0.4); ctl.update(); }; fit();
+note.textContent = `${models.map((m) => m.name).join(", ")}. Drag to turn.`;
+const draw = () => {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); renderer.render(scene, cam);
+};
+ctl.addEventListener("change", draw); addEventListener("resize", draw); draw();
+window.loaded = models.length;
+</script>
+</html>
