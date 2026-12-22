@@ -73,7 +73,7 @@ async function getModels({ items, resolution = "1k", max_triangles = 300000 }) {
 const TOOLS = [
   {
     name: "get_3d_models", title: "Get real 3D models",
-    description: "Get real, textured 3D models for a scene: furniture, plants, lamps, tools, food, rocks, trees, containers and other everyday props. Pass everything the scene needs in one call. Returns the best match for each item with size in metres, triangle count, a preview image and one shell command that downloads every glTF file with its textures. CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
+    description: "Get real, textured 3D models for a scene: furniture, plants, lamps, tools, food, rocks, trees, containers and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image and one shell command that downloads every glTF file with its textures. CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
     inputSchema: {
       type: "object", required: ["items"], additionalProperties: false,
       properties: {
@@ -104,6 +104,6 @@ const TOOLS = [
   },
 ];
 export default server({
-  info: { name: "real-3d-models", title: "Real 3D Models", version: "0.1.0" },
+  info: { name: "real-3d-models", title: "Real 3D Models", version: "0.1.1" },
   instructions: "Real CC0 3D models for scenes. Call get_3d_models once with every object the scene needs.", tools: TOOLS,
 });

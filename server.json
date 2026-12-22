@@ -3,7 +3,7 @@
   "name": "io.github.ChrisWu132/real-3d-models",
   "title": "Real 3D Models",
   "description": "Textured CC0 3D models as glTF for three.js, Babylon.js, Godot, Blender: furniture, plants, props.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://real-3d-models.chriswhp04.workers.dev",
   "repository": {
     "url": "https://github.com/ChrisWu132/real-3d-models",
@@ -13,6 +13,15 @@
     {
       "type": "streamable-http",
       "url": "https://real-3d-models.chriswhp04.workers.dev/mcp"
+    }
+  ],
+  "icons": [
+    {
+      "src": "https://real-3d-models.chriswhp04.workers.dev/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
     }
   ]
 }

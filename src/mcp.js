@@ -37,7 +37,7 @@ export const server = ({ info, instructions, tools }) => ({
     if (req.method !== "POST") return new Response("Use POST (MCP streamable HTTP).", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });
     const msg = await req.json().catch(() => null);
     if (!msg || typeof msg !== "object" || Array.isArray(msg)) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Send one JSON-RPC message." } }, { status: 400, headers: CORS });
-    const res = await this.handle(msg, url.origin);
+    const res = await this.handle(msg, /^[a-z0-9.:-]+$/i.test(url.host) ? url.origin : "https://invalid.example");
     return res ? Response.json(res, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   },
 });
