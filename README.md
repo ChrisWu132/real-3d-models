@@ -4,18 +4,18 @@ Textured 3D models your coding agent can fetch by itself: furniture, plants, lam
 
 Tell the agent what the scene needs. It gets the closest model for each object, with real size, triangle count, a preview and one command that downloads every glTF file with its textures. If nothing fits, it says so.
 
-[See three of them](https://real-3d-models.chriswhp04.workers.dev)
+[See three of them](https://anvolworks.com/3d-models)
 
 ## Connect
 
 ```bash
-claude mcp add --transport http real-3d-models https://real-3d-models.chriswhp04.workers.dev/mcp
+claude mcp add --transport http real-3d-models https://anvolworks.com/3d-models/mcp
 ```
 
 Codex:
 
 ```bash
-codex mcp add real-3d-models --url https://real-3d-models.chriswhp04.workers.dev/mcp
+codex mcp add real-3d-models --url https://anvolworks.com/3d-models/mcp
 ```
 
 Any client that speaks MCP over HTTP works. No account, no key.
@@ -27,7 +27,7 @@ Then ask: *"My three.js living room is all boxes. Get me a real sofa, armchair a
 - `get_3d_models(items, resolution, max_triangles)`: everything the scene needs in one call. Models over 300,000 triangles are skipped unless you raise the limit.
 - `search_3d_models(query)`: compare candidates for one object.
 
-The server logs which objects were asked for and which were missing, so we know what to add. See [privacy](https://real-3d-models.chriswhp04.workers.dev/privacy).
+The server logs which objects were asked for and which were missing, so we know what to add. See [privacy](https://anvolworks.com/3d-models/privacy).
 
 ## Run it yourself
 

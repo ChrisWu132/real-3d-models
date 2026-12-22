@@ -2,6 +2,20 @@
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
 export const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
+const BASE = "/3d-models";
+const HOME = "https://anvolworks.com";
+const PAGES = /^\/(sounds-list|privacy|guides\/[\w-]+)?(\.html)?$/;
+// The site lives at anvolworks.com/3d-models. Pages on the old workers.dev address move there; everything programs use
+// (/mcp, sounds, JSON) keeps answering on both.
+function place(req) {
+  const url = new URL(req.url);
+  if (url.hostname === "www.anvolworks.com" || (url.hostname.endsWith(".workers.dev") && PAGES.test(url.pathname)))
+    return { move: HOME + (url.pathname.startsWith(BASE) ? "" : BASE) + url.pathname.replace(/\.html$/, "") + url.search };
+  if (BASE && url.pathname === BASE) return { move: `${url.origin}${BASE}/` };
+  const inside = BASE && url.pathname.startsWith(BASE + "/");
+  if (inside) url.pathname = url.pathname.slice(BASE.length);
+  return { url, origin: (/^[a-z0-9.:-]+$/i.test(url.host) ? url.origin : "https://invalid.example") + (inside ? BASE : "") };
+}
 export class BadInput extends Error {}
 
 export function strings(v, name, max, len = 80) {
@@ -31,13 +45,14 @@ export const server = ({ info, instructions, tools }) => ({
     }
   },
   async fetch(req, env) {
-    const url = new URL(req.url);
-    if (url.pathname !== "/mcp") return env.ASSETS.fetch(req);
+    const { url, origin, move } = place(req);
+    if (move) return Response.redirect(move, 301);
+    if (url.pathname !== "/mcp") return env.ASSETS.fetch(new Request(url, req));
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (req.method !== "POST") return new Response("Use POST (MCP streamable HTTP).", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });
     const msg = await req.json().catch(() => null);
     if (!msg || typeof msg !== "object" || Array.isArray(msg)) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Send one JSON-RPC message." } }, { status: 400, headers: CORS });
-    const res = await this.handle(msg, /^[a-z0-9.:-]+$/i.test(url.host) ? url.origin : "https://invalid.example");
+    const res = await this.handle(msg, origin);
     return res ? Response.json(res, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   },
 });
