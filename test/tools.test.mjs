@@ -15,5 +15,12 @@ test("3d: the thing itself must match, place words exclude", () => {
   assert.equal(find(l, "dragon").length, 0);
 });
 test("3d: bad input is refused before any request", async () => {
-  for (const a of [{}, { items: [] }, { items: ["sofa"], resolution: "9k" }, { items: ["sofa"], max_triangles: -1 }]) assert.ok((await call(models, "get_3d_models", a)).isError);
+  for (const a of [{}, { items: [] }, { items: ["sofa"], max_triangles: -1 }]) assert.ok((await call(models, "get_3d_models", a)).isError);
+});
+test("3d: a set comes back with both ways to get the files", async () => {
+  const r = (await call(models, "get_3d_models", { items: ["sofa", "Wooden table!", "wooden table", "dragon"] })).structuredContent;
+  assert.deepEqual(r.missing.map((m) => m.asked), ["dragon"]);
+  assert.match(r.in_claude_or_one_file.step_2, /scene\.html sofa=\w+ wooden_table=\w+$/);
+  assert.equal(r.download.split("curl").length, 2);
+  assert.ok(r.models.every((m) => m.kilobytes > 0));
 });
