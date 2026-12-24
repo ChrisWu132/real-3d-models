@@ -98,5 +98,5 @@ const TOOLS = [
 ];
 export default server({
   info: { name: "real-3d-models", title: "Real 3D Models", version: "0.2.0" },
-  instructions: "Real CC0 3D models for scenes. Call get_3d_models once with every object the scene needs.", tools: TOOLS,
+  instructions: `Textured 3D models (GLB) for scenes and games: ${Object.keys(catalog).length} models of furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings and other everyday props. Use it when a three.js, Babylon.js, Godot or Blender scene needs real objects in place of boxes and cylinders. Call get_3d_models once with up to 12 objects; it returns the closest match for each, with size in metres, triangle count, a preview image and a download command. search_3d_models compares candidates for one object. A match that is not exact says so, and objects it does not have are listed as missing. CC0, free for commercial use. No account or key.`, tools: TOOLS,
 });
