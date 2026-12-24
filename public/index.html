@@ -43,10 +43,7 @@ document.getElementById("add").textContent = `claude mcp add --transport http re
 const note = document.getElementById("note"), canvas = document.getElementById("view");
 const items = ["armchair", "sofa", "coffee table"];
 const r = await fetch("/3d-models/mcp?us=1", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "get_3d_models", arguments: { items, max_triangles: 30000 } } }) }).then((r) => r.json());
-const { models, download } = r.result.structuredContent;
-const url = Object.fromEntries([...download.matchAll(/-o "models\/([^"]+)" "([^"]+)"/g)].map((m) => [m[1], m[2]]));
-const manager = new THREE.LoadingManager();
-manager.setURLModifier((u) => url[decodeURI(u).replace(/^.*\/?m:\//, "").replace(/^\//, "")] || u);
+const { models } = r.result.structuredContent;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -54,10 +51,10 @@ const scene = new THREE.Scene();
 scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 const cam = new THREE.PerspectiveCamera(32, 2, 0.1, 50);
 const ctl = new OrbitControls(cam, canvas);
-const loader = new GLTFLoader(manager);
+const loader = new GLTFLoader();
 let x = 0;
 for (const m of models) {
-  const g = (await loader.loadAsync(`m:/${m.id}/${m.id}.gltf`)).scene;
+  const g = (await loader.loadAsync(m.file)).scene;
   const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3());
   g.position.set(x - b.min.x, -b.min.y, -(b.min.z + b.max.z) / 2);
   x += s.x + 0.25; scene.add(g);
