@@ -1,6 +1,6 @@
 # Small GLB files
 
-556 CC0 models, one `.glb` each: about 12,000 triangles or fewer where the shape allows, textures up to 1024 px, real size in metres. Most are from [Poly Haven](https://polyhaven.com); the source, author and license of every other one are in [sources.json](https://github.com/ChrisWu132/real-3d-models/blob/main/sources.json) on the main branch. For places that cannot download from those sites, such as Claude chats and artifacts.
+557 CC0 models, one `.glb` each: about 12,000 triangles or fewer where the shape allows, textures up to 1024 px, real size in metres. Most are from [Poly Haven](https://polyhaven.com); the source, author and license of every other one are in [sources.json](https://github.com/ChrisWu132/real-3d-models/blob/main/sources.json) on the main branch. For places that cannot download from those sites, such as Claude chats and artifacts.
 
 Take only the ones you need:
 
