@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test",
-    "dev": "wrangler dev"
+    "dev": "wrangler dev",
+    "version": "sed -i.bak \"s/\\\"version\\\": .*/\\\"version\\\": \\\"$npm_package_version\\\",/\" server.json && rm server.json.bak && git add server.json"
   }
 }
