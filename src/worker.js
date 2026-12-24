@@ -3,14 +3,14 @@ import { index, find } from "./match.js";
 import catalog from "./catalog.js";
 
 const LICENSE = "CC0 1.0 (public domain). Free for commercial use, no credit required.";
-const CREDIT = "Models made by Poly Haven (polyhaven.com), reduced by us for the web. Not affiliated with or endorsed by Poly Haven.";
+const CREDIT = "Most models are made by Poly Haven (polyhaven.com); the rest are CC0 from Mint (AI-generated, mint.gg) and museum scans uploaded to Sketchfab. All reduced by us for the web. full_quality links to each source. Not affiliated with or endorsed by any of them.";
 const FILES = "https://raw.githubusercontent.com/ChrisWu132/real-3d-models/glb";
 const list = index(catalog);
 const m2 = (mm) => Math.round(mm / 10) / 100;
 const about = (m) => ({
   id: m.id, name: m.name, triangles: m.triangles, kilobytes: catalog[m.id].kb,
   ...(m.size && { size_m: { width: m2(m.size[0]), height: m2(m.size[2]), depth: m2(m.size[1]) } }),
-  file: `${FILES}/glb/${m.id}.glb`, preview: `${FILES}/previews/${m.id}.webp`, full_quality: `https://polyhaven.com/a/${m.id}`,
+  file: `${FILES}/glb/${m.id}.glb`, preview: `${FILES}/previews/${m.id}.webp`, full_quality: catalog[m.id].page || `https://polyhaven.com/a/${m.id}`,
 });
 
 // Claude chats and artifacts block other sites, and Claude's sandbox reaches github.com but not raw.githubusercontent.com.
@@ -52,7 +52,7 @@ function getModels({ items, max_triangles }) {
     ...(ids.length && {
       in_claude_or_one_file: oneFile(models),
       download: `curl -fsS --create-dirs ${ids.map((id) => `-o "models/${id}.glb" "${FILES}/glb/${id}.glb"`).join(" ")}`,
-      how_to_use: "Each model is one .glb with its textures inside. Load it with three.js GLTFLoader, Babylon.js, Godot or Blender. Sizes are real, in metres. For close-ups, full_quality has 2k to 8k textures.",
+      how_to_use: "Each model is one .glb with its textures inside. Load it with three.js GLTFLoader, Babylon.js, Godot or Blender. Sizes are real, in metres. For close-ups, full_quality links to the source; Poly Haven models have 2k to 8k textures there.",
     }),
     ...(missing.length && { missing_note: "No good match for these. Use a related model only if the user agrees; otherwise say it is not available." }),
     license: LICENSE, credit: CREDIT,
@@ -62,7 +62,7 @@ function getModels({ items, max_triangles }) {
 const TOOLS = [
   {
     name: "get_3d_models", title: "Get real 3D models",
-    description: "Get real, textured 3D models (GLB, glTF) for a scene or game: furniture, plants, lamps, tools, food, rocks, trees, containers and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image and one shell command that downloads every GLB file, and one that puts the models inside a single HTML file (needed in Claude chats and artifacts, where links are blocked). CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
+    description: "Get real, textured 3D models (GLB, glTF) for a scene or game: furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings, electronics, bathroom and kitchen fittings, people and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image and one shell command that downloads every GLB file, and one that puts the models inside a single HTML file (needed in Claude chats and artifacts, where links are blocked). CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
     inputSchema: {
       type: "object", required: ["items"], additionalProperties: false,
       properties: {

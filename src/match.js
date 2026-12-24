@@ -2,13 +2,15 @@
 // thing itself and must match; earlier words (floor, wooden, potted) refine.
 const SAME = [
   ["sofa", "couch", "settee"], ["lamp", "light", "lighting"], ["plant", "houseplant"], ["trash", "bin", "garbage"], ["tv", "television"],
-  ["rug", "carpet"], ["cupboard", "cabinet"], ["bookshelf", "bookcase", "shelf", "shelves"], ["laptop", "computer", "notebook"], ["phone", "telephone", "payphone"],
+  ["rug", "carpet"], ["cupboard", "cabinet"], ["bookshelf", "bookcase", "shelf", "shelves"], ["laptop", "computer", "notebook"], ["phone", "telephone", "payphone", "smartphone"],
   ["crate", "box"], ["rock", "stone", "boulder"], ["gun", "pistol", "rifle"], ["knife", "dagger"], ["picture", "painting"], ["frame", "painting"],
   ["wooden", "wood"], ["fridge", "refrigerator"], ["stove", "oven", "cooker"], ["ball", "football", "baseball"], ["pillow", "cushion"], ["bush", "shrub"],
   ["street", "road"], ["controller", "gamepad"], ["ship", "boat"], ["barrel", "keg"], ["nightstand", "bedside"], ["potted", "pot", "houseplant"], ["mug", "cup"],
+  ["sword", "estoc", "katana", "saber", "sabre"], ["candlestick", "candleholder"], ["bicycle", "bike"], ["motorcycle", "motorbike"],
+  ["gravestone", "tombstone", "headstone"], ["headphone", "headset"],
 ];
 const one = (w) => w.replace(/ies$/, "y").replace(/(ch|sh|x)es$/, "$1").replace(/([^s])s$/, "$1");
-const split = (s) => String(s).toLowerCase().replace(/\barm chair/g, "armchair").replace(/([a-z])(\d)/g, "$1 $2").split(/[^a-z0-9]+/).filter((w) => w && !/^\d+$/.test(w)).map(one);
+const split = (s) => String(s).toLowerCase().replace(/\barm chair/g, "armchair").replace(/\bcandle holder/g, "candleholder").replace(/\bstreet lantern|\blamp ?post/g, "street lamp").replace(/([a-z])(\d)/g, "$1 $2").split(/[^a-z0-9]+/).filter((w) => w && !/^\d+$/.test(w)).map(one);
 const STOP = new Set(["a", "an", "the", "of", "with", "for", "and", "some", "real", "realistic", "3d", "model", "old", "new", "small", "large", "big"]);
 // Where a thing stands. A street lamp is never an answer to "floor lamp".
 const PLACE = new Set(["floor", "street", "ceiling", "wall", "desk", "table", "hanging", "outdoor", "standing"]);

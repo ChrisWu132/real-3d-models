@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const { default: catalog } = await import("../src/catalog.js");
 const { index, find } = await import("../src/match.js");
 const models = await import("../src/worker.js");
 const asset = (name, tags = [], polycount = 1000) => ({ name, tags, categories: [], polycount, dimensions: [1000, 500, 800], download_count: 1 });
@@ -23,4 +25,15 @@ test("3d: a set comes back with both ways to get the files", async () => {
   assert.match(r.in_claude_or_one_file.step_2, /scene\.html sofa=\w+ wooden_table=\w+$/);
   assert.equal(r.download.split("curl").length, 2);
   assert.ok(r.models.every((m) => m.kilobytes > 0));
+});
+test("3d: asked-for things that only failed on wording", async () => {
+  const r = (await call(models, "get_3d_models", { items: ["sword", "street lantern", "covered car", "car", "palm tree"] })).structuredContent;
+  assert.deepEqual(r.models.map((m) => m.id), ["antique_katana_01", "street_lamp_01", "covered_car", "hatchback_car", "coconut_palm_tree"]);
+});
+test("3d: a word in a name must not return the wrong object, and every source is on record", async () => {
+  const r = (await call(models, "get_3d_models", { items: ["sack", "fallen leaves", "roof tiles", "radiator", "mountain", "toilet"] })).structuredContent;
+  assert.deepEqual(r.missing.map((m) => m.asked), ["sack", "fallen leaves", "roof tiles", "radiator", "mountain"]);
+  assert.match(r.models[0].full_quality, /^https:\/\/mint\.gg\//);
+  const sources = JSON.parse(readFileSync(new URL("../sources.json", import.meta.url)));
+  for (const [id, s] of Object.entries(sources)) assert.ok(s.license === "CC0-1.0" && s.author && catalog[id].page === s.page, id);
 });

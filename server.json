@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.ChrisWu132/real-3d-models",
   "title": "Real 3D Models",
-  "description": "Free CC0 3D models (GLB, glTF) for three.js, games, Claude artifacts: furniture, plants, props.",
+  "description": "Free CC0 3D models (GLB, glTF) for three.js, games, Claude artifacts: furniture, trees, cars, props.",
   "version": "0.2.0",
   "websiteUrl": "https://anvolworks.com/3d-models",
   "repository": {
