@@ -1,6 +1,6 @@
 # Small GLB files
 
-485 CC0 models from [Poly Haven](https://polyhaven.com), one `.glb` each: about 12,000 triangles or fewer where the shape allows, 1024 px colour textures, real size in metres. For places that cannot download from Poly Haven, such as Claude chats and artifacts. Full quality files: https://polyhaven.com/models
+556 CC0 models, one `.glb` each: about 12,000 triangles or fewer where the shape allows, textures up to 1024 px, real size in metres. Most are from [Poly Haven](https://polyhaven.com); the source, author and license of every other one are in [sources.json](https://github.com/ChrisWu132/real-3d-models/blob/main/sources.json) on the main branch. For places that cannot download from those sites, such as Claude chats and artifacts.
 
 Take only the ones you need:
 
@@ -10,4 +10,4 @@ git -C m3d sparse-checkout set --no-cone /embed.mjs /glb/ArmChair_01.glb
 node m3d/embed.mjs scene.html chair=ArmChair_01
 ```
 
-The page then has `await loadModel(new GLTFLoader(), "chair")`. Made by `build-glb.mjs` on the main branch. Not affiliated with Poly Haven.
+The page then has `await loadModel(new GLTFLoader(), "chair")`. Made by `build-glb.mjs` on the main branch. Not affiliated with any of the sources.
