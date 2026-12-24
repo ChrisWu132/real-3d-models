@@ -52,7 +52,7 @@ function getModels({ items, max_triangles }) {
     ...(ids.length && {
       in_claude_or_one_file: oneFile(models),
       download: `curl -fsS --create-dirs ${ids.map((id) => `-o "models/${id}.glb" "${FILES}/glb/${id}.glb"`).join(" ")}`,
-      how_to_use: "Each model is one .glb with its textures inside. Load it with three.js GLTFLoader, Babylon.js, Godot or Blender. Sizes are real, in metres. For close-ups, full_quality links to the source; Poly Haven models have 2k to 8k textures there.",
+      how_to_use: "Each model is one .glb with its textures inside. Load it with three.js GLTFLoader, Babylon.js, Godot or Blender. Sizes are in metres. For close-ups, full_quality links to the source; Poly Haven models have 2k to 8k textures there.",
     }),
     ...(missing.length && { missing_note: "No good match for these. Use a related model only if the user agrees; otherwise say it is not available." }),
     license: LICENSE, credit: CREDIT,
