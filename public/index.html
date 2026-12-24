@@ -60,7 +60,7 @@ for (const m of models) {
   x += s.x + 0.25; scene.add(g);
 }
 const c = new THREE.Box3().setFromObject(scene).getCenter(new THREE.Vector3());
-ctl.target.copy(c); const fit = () => { const a = canvas.clientWidth / canvas.clientHeight, d = (x * 0.47) / (Math.tan((16 * Math.PI) / 180) * a); cam.position.set(c.x + d * 0.12, c.y + d * 0.2, d + 0.4); ctl.update(); }; fit();
+ctl.target.copy(c); const fit = () => { const a = canvas.clientWidth / canvas.clientHeight, d = (x * 0.58) / (Math.tan((16 * Math.PI) / 180) * a); cam.position.set(c.x + d * 0.12, c.y + d * 0.2, d + 0.4); ctl.update(); }; fit();
 note.textContent = `${models.map((m) => m.name).join(", ")}. Drag to turn.`;
 const draw = () => {
   const w = canvas.clientWidth, h = canvas.clientHeight;
