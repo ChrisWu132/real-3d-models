@@ -12,7 +12,7 @@ function place(req) {
   const url = new URL(req.url);
   if (url.hostname === "www.anvolworks.com" || (url.hostname.endsWith(".workers.dev") && PAGES.test(url.pathname)))
     return { move: HOME + (url.pathname.startsWith(BASE) ? "" : BASE) + url.pathname.replace(/\.html$/, "") + url.search };
-  if (BASE && url.pathname === BASE) return { move: `${url.origin}${BASE}/` };
+  if (BASE && url.pathname === BASE) return { move: `${url.origin}${BASE}/${url.search}` };
   const inside = BASE && url.pathname.startsWith(BASE + "/");
   if (inside) url.pathname = url.pathname.slice(BASE.length);
   return { url, origin: (/^[a-z0-9.:-]+$/i.test(url.host) ? url.origin : "https://invalid.example") + (inside ? BASE : "") };

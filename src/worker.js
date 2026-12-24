@@ -62,7 +62,7 @@ function getModels({ items, max_triangles }) {
 const TOOLS = [
   {
     name: "get_3d_models", title: "Get real 3D models",
-    description: "Get real, textured 3D models (GLB, glTF) for a scene or game: furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings, electronics, bathroom and kitchen fittings, people and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image and one shell command that downloads every GLB file, and one that puts the models inside a single HTML file (needed in Claude chats and artifacts, where links are blocked). CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
+    description: "Get real, textured 3D models (GLB, glTF) for a scene or game: furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings, electronics, bathroom and kitchen fittings, people, medieval tavern and dungeon props (barrels, wooden tables and chairs, candles, crates, chests) and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image and one shell command that downloads every GLB file, and one that puts the models inside a single HTML file (needed in Claude chats and artifacts, where links are blocked). CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
     inputSchema: {
       type: "object", required: ["items"], additionalProperties: false,
       properties: {

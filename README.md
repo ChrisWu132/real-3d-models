@@ -26,7 +26,7 @@ Then ask: *"My three.js living room is all boxes. Get me a real sofa, armchair a
 
 Links to other sites are blocked there, so the tool also returns a command that puts the models inside your HTML file.
 
-The 556 files are on the [`glb` branch](https://github.com/ChrisWu132/real-3d-models/tree/glb): one GLB each, usually around 12,000 triangles or fewer and mostly under 600 KB (trees up to 1 MB), made by `build-glb.mjs`. The `full_quality` link leads to each model's source; Poly Haven has 2k to 8k textures there.
+The 557 files are on the [`glb` branch](https://github.com/ChrisWu132/real-3d-models/tree/glb): one GLB each, usually around 12,000 triangles or fewer and mostly under 600 KB (trees up to 1 MB), made by `build-glb.mjs`. The `full_quality` link leads to each model's source; Poly Haven has 2k to 8k textures there.
 
 ## Tools
 

@@ -27,8 +27,8 @@ test("3d: a set comes back with both ways to get the files", async () => {
   assert.ok(r.models.every((m) => m.kilobytes > 0));
 });
 test("3d: asked-for things that only failed on wording", async () => {
-  const r = (await call(models, "get_3d_models", { items: ["sword", "street lantern", "covered car", "car", "palm tree"] })).structuredContent;
-  assert.deepEqual(r.models.map((m) => m.id), ["antique_katana_01", "street_lamp_01", "covered_car", "hatchback_car", "coconut_palm_tree"]);
+  const r = (await call(models, "get_3d_models", { items: ["sword", "street lantern", "covered car", "car", "palm tree", "floor lamp"] })).structuredContent;
+  assert.deepEqual(r.models.map((m) => m.id), ["antique_katana_01", "street_lamp_01", "covered_car", "hatchback_car", "coconut_palm_tree", "modern_floor_lamp"]);
 });
 test("3d: a word in a name must not return the wrong object, and every source is on record", async () => {
   const r = (await call(models, "get_3d_models", { items: ["sack", "fallen leaves", "roof tiles", "radiator", "mountain", "toilet"] })).structuredContent;
