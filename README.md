@@ -1,5 +1,7 @@
 # Real 3D Models
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-chriswu132-real-3d-models-9c78eff2/badge.svg)](https://www.tensorblock.co/mcp/servers/github-chriswu132-real-3d-models-9c78eff2)
+
 Textured 3D models your coding agent can fetch by itself: furniture, plants, trees, lamps, tools, food, rocks, vehicles, buildings, electronics and other everyday props.
 
 Tell the agent what the scene needs. It gets the closest model for each object, with real size, triangle count, a preview and one command that downloads every GLB file. If nothing fits, it says so.
