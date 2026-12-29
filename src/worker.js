@@ -37,15 +37,21 @@ function getModels({ items, max_triangles }) {
   if (max_triangles !== undefined && !(Number.isInteger(max_triangles) && max_triangles > 0)) throw new BadInput("max_triangles must be a positive whole number.");
   const models = [], missing = [];
   for (const asked of items) {
-    const hits = find(list, asked, max_triangles), best = hits[0];
-    if (!best || best.score < 6) { missing.push({ asked, ...(hits.length && { related: hits.slice(0, 3).map((h) => h.m.name) }) }); continue; }
+    const good = (hits) => hits[0]?.score >= 6;
+    let hits = find(list, asked, max_triangles);
+    // Too heavy is not missing: say so and let the agent decide.
+    const all = max_triangles && !good(hits) ? find(list, asked) : [], over = good(all);
+    if (over) hits = all;
+    const best = hits[0];
+    if (!good(hits)) { missing.push({ asked, ...(hits.length && { related: hits.slice(0, 3).map((h) => h.m.name) }) }); continue; }
     models.push({
       asked, ...about(best.m),
-      ...(!best.exact && { note: `Closest match, not exact${best.missed.length ? `: nothing here is also "${best.missed.join(" ")}"` : ""}. Check the preview.` }),
+      ...(over && { over_limit: `${best.m.triangles} triangles, more than your max_triangles of ${max_triangles}. We have no good match within the limit. Use this one if the scene can take it.` }),
+      ...(!best.exact && { note: `Closest match, not exact${best.missed.length ? `: nothing ${max_triangles && !over ? "within your max_triangles" : "here"} is also "${best.missed.join(" ")}"` : ""}. Check the preview.` }),
       alternatives: hits.slice(1, 4).map((h) => ({ id: h.m.id, name: h.m.name, triangles: h.m.triangles, preview: `${FILES}/previews/${h.m.id}.webp` })),
     });
   }
-  console.log(JSON.stringify({ tool: "get_3d_models", items, missing: missing.map((x) => x.asked) }));
+  console.log(JSON.stringify({ tool: "get_3d_models", items, missing: missing.map((x) => x.asked), over_limit: models.filter((x) => x.over_limit).map((x) => x.asked) }));
   const ids = [...new Set(models.map((m) => m.id))];
   return {
     models, missing,
@@ -67,7 +73,7 @@ const TOOLS = [
       type: "object", required: ["items"], additionalProperties: false,
       properties: {
         items: { type: "array", minItems: 1, maxItems: 12, items: { type: "string", maxLength: 80 }, description: 'The objects to find, in English, thing last: ["sofa","potted plant","wooden table"].' },
-        max_triangles: { type: "integer", minimum: 1, description: "Skip models heavier than this. Try 8000 for phones or many copies." },
+        max_triangles: { type: "integer", minimum: 1, description: "Prefer models at or under this many triangles. Most models here have about 12,000, so a limit of 10000 or less rules out more than half of them. If the only good match is heavier, it is still returned, with over_limit saying so." },
       },
     },
     annotations: { title: "Get real 3D models", ...READ_ONLY, openWorldHint: false }, run: getModels,

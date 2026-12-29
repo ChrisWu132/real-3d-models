@@ -1,4 +1,4 @@
-// Daily counts, one row per day, program and tool. No IP address, no request text except names of things we lack.
+// Daily counts, one row per day, program and tool. No IP address, no request text except names of things we lack or only have heavier than asked.
 // Is this one of us? Either ?us=1, or the address is ours. Ours is in the secret OUR_ADDRESS (numbers.mjs in our private repo keeps it up to date).
 // The visitor's address is only compared, never kept. IPv6: the first half is the home network, the rest changes by itself.
 const net = (ip) => { const [a, b] = ip.split("::").map((s) => s.split(":").filter(Boolean)); return (b ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a).slice(0, 4).join(":"); };
@@ -14,9 +14,10 @@ export function rows(req, server, msg, res, now = Date.now(), env) {
   if (msg.method === "initialize") return [row(msg.params?.clientInfo?.name || agent, "connect")];
   if (msg.method !== "tools/call" || !res?.result) return [];
   if (res.result.isError) return [row(agent, "error")];
-  const missing = res.result.structuredContent?.missing || [];
+  const { missing = [], models = [] } = res.result.structuredContent || {};
   const slot = at.slice(11, 15) + "0"; // ten-minute slot, so calls for one job count as one visit
-  return [row(agent, `call:${msg.params.name}`), row(agent, `slot:${slot}`), ...missing.slice(0, 20).map((m) => row(agent, `missing:${short(m.asked ?? m, 40)}`))];
+  return [row(agent, `call:${msg.params.name}`), row(agent, `slot:${slot}`), ...missing.slice(0, 20).map((m) => row(agent, `missing:${short(m.asked ?? m, 40)}`)),
+    ...models.filter((m) => m.over_limit).map((m) => row(agent, `over:${short(m.asked, 40)}`))];
 }
 
 export function count(env, ctx, req, server, msg, res) {

@@ -33,7 +33,7 @@ The 557 files are on the [`glb` branch](https://github.com/ChrisWu132/real-3d-mo
 - `get_3d_models(items, max_triangles)`: everything the scene needs in one call.
 - `search_3d_models(query)`: compare candidates for one object.
 
-The server logs which objects were asked for and which were missing, so we know what to add. See [privacy](https://anvolworks.com/3d-models/privacy).
+The server logs which objects were asked for and which were missing or over the triangle limit, so we know what to add. See [privacy](https://anvolworks.com/3d-models/privacy).
 
 ## Run it yourself
 
