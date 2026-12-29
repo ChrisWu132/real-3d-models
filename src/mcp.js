@@ -1,11 +1,11 @@
 // Minimal stateless MCP server over streamable HTTP. No dependencies.
-import { count, known } from "./usage.js";
+import { count, known, step } from "./usage.js";
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
 export const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
 const BASE = "/3d-models";
 const HOME = "https://anvolworks.com";
-const PAGES = /^\/(sounds-list|privacy|guides\/[\w-]+)?(\.html)?$/;
+const PAGES = /^\/(sounds-list|privacy|see|guides\/[\w-]+)?(\.html)?$/;
 // The site lives at anvolworks.com/3d-models. Pages on the old workers.dev address move there; everything programs use
 // (/mcp, sounds, JSON) keeps answering on both.
 function place(req) {
@@ -26,7 +26,8 @@ export function strings(v, name, max, len = 80) {
 }
 
 // tools: [{ name, title, description, inputSchema, annotations, run(args, origin) }]
-export const server = ({ info, instructions, tools }) => ({
+// pages: { "/x.json": (url) => data } for our own pages.
+export const server = ({ info, instructions, tools, pages = {} }) => ({
   async handle(msg, origin) {
     const { id, method, params = {} } = msg;
     if (id === undefined) return null;
@@ -48,6 +49,8 @@ export const server = ({ info, instructions, tools }) => ({
   async fetch(req, env, ctx) {
     const { url, origin, move } = place(req);
     if (move) return Response.redirect(move, 301);
+    if (url.pathname === "/step" && req.method === "POST") { step(env, ctx, req, info.name, url.searchParams.get("w")); return new Response(null, { status: 204 }); }
+    if (Object.hasOwn(pages, url.pathname)) { step(env, ctx, req, info.name, "open"); return Response.json(pages[url.pathname](url)); }
     if (url.pathname !== "/mcp") return known(await env.ASSETS.fetch(new Request(url, req)), req, env);
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (req.method !== "POST") return new Response("Use POST (MCP streamable HTTP).", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });

@@ -1,6 +1,6 @@
 # Real 3D Models
 
-Textured 3D models your coding agent can fetch by itself: furniture, plants, trees, lamps, tools, food, rocks, vehicles, buildings, electronics and other everyday props.
+Textured 3D models your coding agent can fetch by itself: furniture, plants, trees, lamps, tools, food, rocks, people, animals, vehicles, buildings, electronics and other everyday props.
 
 Tell the agent what the scene needs. It gets the closest model for each object, with real size, triangle count, a preview and one command that downloads every GLB file. If nothing fits, it says so.
 
@@ -26,12 +26,14 @@ Then ask: *"My three.js living room is all boxes. Get me a real sofa, armchair a
 
 Links to other sites are blocked there, so the tool also returns a command that puts the models inside your HTML file.
 
-The 557 files are on the [`glb` branch](https://github.com/ChrisWu132/real-3d-models/tree/glb): one GLB each, usually around 12,000 triangles or fewer and mostly under 600 KB (trees up to 1 MB), made by `build-glb.mjs`. The `full_quality` link leads to each model's source; Poly Haven has 2k to 8k textures there.
+The 763 files are on the [`glb` branch](https://github.com/ChrisWu132/real-3d-models/tree/glb): one GLB each, usually around 12,000 triangles or fewer and mostly under 600 KB (trees up to 1 MB), made by `build-glb.mjs`; a rug, a Persian rug and a mug come from code in `own.mjs`. The `full_quality` link leads to each model's source; Poly Haven has 2k to 8k textures there.
 
 ## Tools
 
 - `get_3d_models(items, max_triangles)`: everything the scene needs in one call.
 - `search_3d_models(query)`: compare candidates for one object.
+
+The answer also has a page for you: [turn the models in the browser and swap the ones you do not like](https://anvolworks.com/3d-models/see?m=dome_camping_tent,hiking_backpack,german_shepherd_dog,campfire_logs).
 
 The server logs which objects were asked for and which were missing or over the triangle limit, so we know what to add. See [privacy](https://anvolworks.com/3d-models/privacy).
 

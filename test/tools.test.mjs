@@ -34,19 +34,32 @@ test("3d: asked-for things that only failed on wording", async () => {
 test("3d: a word in a name must not return the wrong object, and every source is on record", async () => {
   const r = (await call(models, "get_3d_models", { items: ["sack", "fallen leaves", "roof tiles", "radiator", "mountain", "toilet"] })).structuredContent;
   assert.deepEqual(r.missing.map((m) => m.asked), ["sack", "fallen leaves", "roof tiles", "radiator", "mountain"]);
+  const all = async (items) => { const { models: found, missing } = (await call(models, "get_3d_models", { items })).structuredContent; return [found.map((m) => [m.asked, m.id, !m.note]), missing.map((m) => m.asked)]; };
+  assert.deepEqual(await all(["truck", "hand truck", "warehouse", "mug", "dead tree"]), [[["truck", "blue_pickup_truck", true], ["hand truck", "hand_truck", true], ["warehouse", "industrial_metal_warehouse", true], ["mug", "coffee_mug", true], ["dead tree", "dead_tree_trunk_02", true]], []]);
+  assert.deepEqual((await all(["fire truck", "hand", "fire", "judge", "floor", "school", "hot dog", "remote control", "steering wheel", "ice cream cone", "lion"]))[0], []);
+  assert.deepEqual((await all(["horse"]))[0], [["horse", "horse_statue_01", false]]);
   assert.match(r.models[0].full_quality, /^https:\/\/mint\.gg\//);
   const sources = JSON.parse(readFileSync(new URL("../sources.json", import.meta.url)));
   for (const [id, s] of Object.entries(sources)) assert.ok(s.license === "CC0-1.0" && s.author && catalog[id].page === s.page, id);
 });
 test("3d: a model heavier than max_triangles is returned and marked, not called missing", async () => {
   const get = async (args) => (await call(models, "get_3d_models", args)).structuredContent;
-  const items = ["street lamp", "fire hydrant", "traffic cone", "backpack"];
+  const items = ["street lamp", "fire hydrant", "traffic cone", "dragon"];
   const r = await get({ items, max_triangles: 8000 });
-  assert.deepEqual(r.missing.map((m) => m.asked), ["backpack"]);
+  assert.deepEqual(r.missing.map((m) => m.asked), ["dragon"]);
   assert.deepEqual(r.models.map((m) => m.id), (await get({ items })).models.map((m) => m.id));
   for (const m of r.models) assert.ok(m.triangles > 8000 && m.over_limit.includes(`${m.triangles} triangles`), m.id);
   const what = rows(new Request("https://x.test/mcp"), "s", { method: "tools/call", params: { name: "get" } }, { result: { structuredContent: r } }).map((x) => x[4]);
-  assert.deepEqual(what.slice(2), ["missing:backpack", "over:street lamp", "over:fire hydrant", "over:traffic cone"]);
+  assert.deepEqual(what.slice(2), ["missing:dragon", "over:street lamp", "over:fire hydrant", "over:traffic cone"]);
   const light = await get({ items: ["sofa"], max_triangles: 12000 });
   assert.ok(light.models[0].triangles <= 12000 && !light.models[0].over_limit);
+});
+test("3d: the user's page gets the picked models, others like them, and ids that lead back to the same model", async () => {
+  const r = (await call(models, "get_3d_models", { items: ["camping tent", "dog", "dragon & <b>"] })).structuredContent, url = new URL(r.page_for_the_user.split(" ")[0]);
+  const { models: shown, none } = models.see(url);
+  assert.deepEqual(shown.map((m) => m.id), r.models.map((m) => m.id)); assert.deepEqual(none, ["dragon & <b>"]);
+  assert.ok(shown[1].others.some((o) => o.id === "golden_retriever_dog"));
+  assert.deepEqual(models.see(new URL("https://x.test/see.json?m=nope,,constructor")), { models: [], none: [] });
+  const list = index(catalog);
+  assert.deepEqual(Object.entries(catalog).filter(([id]) => find(list, id)[0].m.id !== id).map(([id]) => id), []);
 });

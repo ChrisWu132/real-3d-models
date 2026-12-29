@@ -9,6 +9,7 @@ import { dedup, prune, weld, simplify, quantize, textureCompress, flatten, join,
 import { MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 import { thinFoliage } from "./foliage.mjs";
+import { make } from "./own.mjs";
 
 const [out, ...only] = process.argv.slice(2);
 const TRIANGLES = 12000, HEADERS = { "user-agent": "real-3d-models-mcp/0.1" };
@@ -56,7 +57,7 @@ function place(doc, { height_m, length_m }) {
 
 async function build(id) {
   const other = sources[id];
-  const doc = other ? await io.readBinary(await bytes(other.file)) : await polyhaven(id);
+  const doc = make[id] ? await make[id]() : other ? await io.readBinary(await bytes(other.file)) : await polyhaven(id);
   if (!doc) return "no glTF";
   if (doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === "KHR_materials_pbrSpecularGlossiness")) await doc.transform(metalRough());
   await doc.transform(dedup(), flatten(), join(), weld());

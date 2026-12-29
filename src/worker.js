@@ -3,7 +3,7 @@ import { index, find } from "./match.js";
 import catalog from "./catalog.js";
 
 const LICENSE = "CC0 1.0 (public domain). Free for commercial use, no credit required.";
-const CREDIT = "Most models are made by Poly Haven (polyhaven.com); the rest are CC0 from Mint (AI-generated, mint.gg) and museum scans uploaded to Sketchfab. All reduced by us for the web. full_quality links to each source. Not affiliated with or endorsed by any of them.";
+const CREDIT = "Most models are made by Poly Haven (polyhaven.com); the rest are CC0 from Mint (AI-generated, mint.gg), museum scans uploaded to Sketchfab, and a few we built from code. All reduced by us for the web. full_quality links to each source. Not affiliated with or endorsed by any of them.";
 const FILES = "https://raw.githubusercontent.com/ChrisWu132/real-3d-models/glb";
 const list = index(catalog);
 const m2 = (mm) => Math.round(mm / 10) / 100;
@@ -12,6 +12,14 @@ const about = (m) => ({
   ...(m.size && { size_m: { width: m2(m.size[0]), height: m2(m.size[2]), depth: m2(m.size[1]) } }),
   file: `${FILES}/glb/${m.id}.glb`, preview: `${FILES}/previews/${m.id}.webp`, full_quality: catalog[m.id].page || `https://polyhaven.com/a/${m.id}`,
 });
+
+// The page where a person turns the models and swaps them. Words we lack are only shown back.
+const look = (models, missing) => `https://anvolworks.com/3d-models/see?m=${[...new Set(models.map((m) => m.id))].join(",")}${missing.length ? `&none=${encodeURIComponent(missing.map((x) => x.asked).join(","))}` : ""}`;
+export function see(url) {
+  const words = (k) => (url.searchParams.get(k) || "").slice(0, 1200).split(",").map((w) => w.trim().slice(0, 80)).filter(Boolean).slice(0, 12), byId = new Map(list.map((m) => [m.id, m]));
+  const models = words("m").map((id) => byId.get(id)).filter(Boolean);
+  return { models: models.map((m) => ({ ...about(m), others: find(list, m.one ? m.one.join(" ") : [...m.is][0]).filter((h) => h.score >= 6 && h.m.id !== m.id).slice(0, 8).map((h) => about(h.m)) })), none: words("none") };
+}
 
 // Claude chats and artifacts block other sites, and Claude's sandbox reaches github.com but not raw.githubusercontent.com.
 export function oneFile(models) {
@@ -56,6 +64,7 @@ function getModels({ items, max_triangles }) {
   return {
     models, missing,
     ...(ids.length && {
+      page_for_the_user: `${look(models, missing)} shows these models in 3D in a browser. A person can turn them, swap one for another and copy the new list.`,
       in_claude_or_one_file: oneFile(models),
       download: `curl -fsS --http1.1 --retry 3 --fail-early --create-dirs ${ids.map((id) => `-o "models/${id}.glb" "${FILES}/glb/${id}.glb"`).join(" ")}`,
       how_to_use: "Each model is one .glb with its textures inside. Load it with three.js GLTFLoader, Babylon.js, Godot or Blender. Sizes are in metres. For close-ups, full_quality links to the source; Poly Haven models have 2k to 8k textures there.",
@@ -68,11 +77,11 @@ function getModels({ items, max_triangles }) {
 const TOOLS = [
   {
     name: "get_3d_models", title: "Get real 3D models",
-    description: "Get real, textured 3D models (GLB, glTF) for a scene or game: furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings, electronics, bathroom and kitchen fittings, people, medieval tavern and dungeon props (barrels, wooden tables and chairs, candles, crates, chests) and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image and one shell command that downloads every GLB file, and one that puts the models inside a single HTML file (needed in Claude chats and artifacts, where links are blocked). CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
+    description: "Get real, textured 3D models (GLB, glTF) for a scene or game: furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings, electronics, bathroom and kitchen fittings, people, animals, medieval tavern and dungeon props (barrels, wooden tables and chairs, candles, crates, chests) and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image and one shell command that downloads every GLB file, and one that puts the models inside a single HTML file (needed in Claude chats and artifacts, where links are blocked). CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
     inputSchema: {
       type: "object", required: ["items"], additionalProperties: false,
       properties: {
-        items: { type: "array", minItems: 1, maxItems: 12, items: { type: "string", maxLength: 80 }, description: 'The objects to find, in English, thing last: ["sofa","potted plant","wooden table"].' },
+        items: { type: "array", minItems: 1, maxItems: 12, items: { type: "string", maxLength: 80 }, description: 'The objects to find, in English, thing last: ["sofa","potted plant","wooden table"]. An id from an earlier answer gets that exact model.' },
         max_triangles: { type: "integer", minimum: 1, description: "Prefer models at or under this many triangles. Most models here have about 12,000, so a limit of 10000 or less rules out more than half of them. If the only good match is heavier, it is still returned, with over_limit saying so." },
       },
     },
@@ -80,7 +89,7 @@ const TOOLS = [
   },
   {
     name: "search_3d_models", title: "Search 3D models",
-    description: "Search the CC0 3D model library by object name and compare candidates by size, triangle count and preview image. Use it to pick a different model than get_3d_models chose; pass the chosen name back to get_3d_models to get the files.",
+    description: "Search the CC0 3D model library by object name and compare candidates by size, triangle count and preview image. Use it to pick a different model than get_3d_models chose; pass the chosen id or name back to get_3d_models to get the files.",
     inputSchema: {
       type: "object", required: ["query"], additionalProperties: false,
       properties: {
@@ -103,6 +112,7 @@ const TOOLS = [
   },
 ];
 export default server({
+  pages: { "/see.json": see },
   info: { name: "real-3d-models", title: "Real 3D Models", version: "0.2.0" },
-  instructions: `Textured 3D models (GLB) for scenes and games: ${Object.keys(catalog).length} models of furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings and other everyday props. Use it when a three.js, Babylon.js, Godot or Blender scene needs real objects in place of boxes and cylinders. Call get_3d_models once with up to 12 objects; it returns the closest match for each, with size in metres, triangle count, a preview image and a download command. search_3d_models compares candidates for one object. A match that is not exact says so, and objects it does not have are listed as missing. CC0, free for commercial use. No account or key.`, tools: TOOLS,
+  instructions: `Textured 3D models (GLB) for scenes and games: ${Object.keys(catalog).length} models of furniture, plants, trees, rocks, lamps, tools, food, containers, people, animals, vehicles, buildings and other everyday props. Use it when a three.js, Babylon.js, Godot or Blender scene needs real objects in place of boxes and cylinders. Call get_3d_models once with up to 12 objects; it returns the closest match for each, with size in metres, triangle count, a preview image and a download command. search_3d_models compares candidates for one object. A match that is not exact says so, and objects it does not have are listed as missing. CC0, free for commercial use. No account or key.`, tools: TOOLS,
 });

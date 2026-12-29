@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/3d-models/icon.png">
+<title>Look at the 3D models before they go in your scene</title>
+<meta name="description" content="Turn each 3D model your agent picked, swap the ones that are not right, and hand the list back.">
+<link rel="stylesheet" href="/site.css">
+<style>
+main{padding-top:24px}h1{font-size:clamp(32px,4vw,48px)}.head{display:grid;gap:12px;margin-bottom:32px}
+.look{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+.film{position:relative;border-radius:16px;overflow:hidden;background:var(--raise);height:clamp(300px,44vw,520px)}.film canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.film p{position:absolute;left:20px;right:20px;bottom:16px;pointer-events:none}
+.pick{display:grid;gap:8px;list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}
+.pick button,.other button{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.pick button:hover,.other button:hover{background:var(--raise)}.pick [aria-current=true]{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.pick img,.other img{border-radius:8px}.pick img{width:56px;height:56px;flex:none}.pick b{display:block;font-weight:500;line-height:1.3}
+.swap{margin-top:20px}.other{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.other button{display:block;width:112px;flex:none;font-size:14px;line-height:1.35}.other img{display:block;width:96px;height:96px}
+.done{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;margin-top:28px}
+.none{margin-top:20px}.two{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px 64px}.stack>*+*{margin-top:16px}
+@media(max-width:860px){.look,.two{grid-template-columns:minmax(0,1fr)}.look{gap:20px}.look>div{display:contents}.swap{order:3;margin:0}.none{order:2;margin:0}.pick{display:flex;overflow-x:auto;max-height:none}.pick li{flex:none;width:200px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<header class="wrap"><nav class="top" aria-label="Main"><a class="logo" href="/"><svg viewBox="0 0 22 22" aria-hidden="true"><rect width="22" height="22" rx="5" fill="#a33a2a"/><path d="M6 5.500l7.500 5.500L6 16.500z" fill="#fcfaf5"/><path d="M15 7.500h1.500v7H15z" fill="#f2c14e"/></svg>Anvol Works</a><a href="/3d-models/">3D models</a><a href="/games/">Game sounds</a><a href="/game-link">Game link</a></nav></header>
+<main class="wrap">
+<div class="head"><h1>Look before they go in your scene</h1><p class="lead" id="lead">Turn each model. Swap what is not right, then give Claude the new list.</p></div>
+<div class="look"><div><div class="film"><canvas id="view" aria-label="The model, turning"></canvas><p class="small" id="note" role="status">Loading…</p></div>
+<div class="swap" id="swap" hidden><h3>Use another one instead</h3><div class="other" id="other"></div></div></div>
+<div><ul class="pick" id="pick" aria-label="Models your agent picked"></ul><p class="none soft" id="none" hidden></p></div></div>
+<div class="done"><button class="btn" type="button" id="copy">Copy the list for Claude</button><span class="small" id="copied" role="status">All of them are free, for paid work too. No credit needed.</span></div>
+<section><div class="two"><h2>Scene finished? Send it as a link</h2><div class="stack">
+<p class="soft">A scene with models in it is one big file, and a phone often shows it as a blank preview. Game Link puts it online: anyone with the link opens it on a phone or computer, without an account. You need no account either.</p>
+<p>Free for 7 days. <b>$9 once</b> keeps the link for a year, and it does not renew.</p>
+<div class="code"><pre>claude mcp add --transport http game-link https://anvolworks.com/game-link/mcp</pre></div>
+<p class="small">Then say: put my scene online so my friends can open it. It is made for games, so the page also shows a top 10 board. The file can be up to 10 MB. If it does not work on its link after you paid, you get all of it back within 14 days.</p>
+<p><a class="btn quiet" id="gamelink" href="/game-link?from=3d">See how the link works</a></p></div></div></section>
+<section><link rel="stylesheet" href="/notify/box.css"><form class="mail" method="post" action="/notify"><input type="hidden" name="product" value="3d-models"><input type="hidden" name="kind" value="new"><p class="why">The models are free. Hear when we make another tool for 3D scenes and games</p><p class="wrong" role="alert"></p><div class="row"><input type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" aria-label="Your email" value=""><button class="btn quiet">Email me</button></div><p class="trap" aria-hidden="true"><input name="leave_empty" tabindex="-1" autocomplete="off" aria-label="Leave this empty"></p><p class="small">Only when there is something new, at most once a month. We never pass it on. <a href="/privacy#email">What we keep</a></p></form><script src="/notify/box.js" defer></script></section>
+</main>
+<footer class="wrap"><div class="foot"><nav aria-label="More"><a href="/3d-models/">All about the models</a><a href="https://github.com/ChrisWu132/real-3d-models">GitHub</a><a href="/3d-models/privacy">Privacy</a><a href="/terms#game-link">Terms of Game Link</a><a href="mailto:chris@anvol.dev">chris@anvol.dev</a></nav><p>Made by Anvol, Inc. Models are CC0, most from <a href="https://polyhaven.com">Poly Haven</a>, the rest <a href="https://github.com/ChrisWu132/real-3d-models/blob/main/sources.json">listed here</a>. Not affiliated with any of them.</p></div></footer>
+<script type="module">
+const $ = (id) => document.getElementById(id), once = new Set(), us = new URLSearchParams(location.search).has("us") ? "&us=1" : "";
+const tell = (w) => { if (!once.has(w)) { once.add(w); navigator.sendBeacon(`/3d-models/step?w=${w}${us}`); } };
+const { models, none } = await fetch(`/3d-models/see.json${location.search}`).then((r) => r.json()).catch(() => ({ models: [], none: [] }));
+let now = 0;
+const size = (m) => { const s = m.size_m; if (!s) return ""; const b = Math.max(s.width, s.height, s.depth); return b < 1 ? `${Math.max(1, Math.round(b * 100))} cm` : `${b < 10 ? b.toFixed(1) : Math.round(b)} m`; };
+// GitHub answers 503 now and then, so a picture that fails is asked for again.
+const picture = (m, px) => { let tries = 0; const i = new Image(px, px); i.alt = ""; i.onerror = () => { if (tries++ < 3) setTimeout(() => { i.src = `${m.preview}?${tries}`; }, 700 * tries); }; i.src = m.preview; return i; };
+function list() {
+  $("pick").replaceChildren(...models.map((m, i) => { const li = document.createElement("li"), b = document.createElement("button"), t = document.createElement("span"); b.type = "button"; b.setAttribute("aria-current", i === now); t.append(Object.assign(document.createElement("b"), { textContent: m.name }), Object.assign(document.createElement("span"), { className: "small", textContent: size(m) && `${size(m)} at its longest` })); b.append(picture(m, 56), t); b.onclick = () => { now = i; tell("choose"); list(); show(); }; li.append(b); return li; }));
+  const others = models[now]?.others || [];
+  $("swap").hidden = !others.length;
+  $("other").replaceChildren(...others.map((o, k) => { const b = document.createElement("button"); b.type = "button"; b.append(picture(o, 96), o.name); b.onclick = () => { const old = models[now]; models[now] = { ...o, others: others.with(k, { ...old, others: undefined }) }; tell("swap"); $("copied").textContent = "Swapped. Copy the list so that Claude uses it."; list(); show(); }; return b; }));
+}
+if (!models.length) { $("lead").textContent = "This address names no models. Ask your agent for the link again, or start from the page about the models."; document.querySelector(".look").hidden = true; document.querySelector(".done").hidden = true; }
+if (none.length) { $("none").hidden = false; $("none").textContent = `Not in the library: ${none.join(", ")}. Claude can build simple shapes itself.`; }
+$("copy").onclick = async () => { const text = `Use exactly these 3D models in the scene. Pass these ids to get_3d_models: ${models.map((m) => m.id).join(", ")}`; tell("copy"); try { await navigator.clipboard.writeText(text); $("copied").textContent = "Copied. Paste it to Claude."; } catch { $("copied").textContent = text; } };
+$("gamelink").onclick = () => tell("gamelink");
+document.querySelectorAll(".code").forEach((c) => { const b = document.createElement("button"); b.type = "button"; b.textContent = "Copy"; b.onclick = async () => { tell("command"); await navigator.clipboard.writeText(c.querySelector("pre").textContent); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1500); }; c.append(b); });
+new IntersectionObserver((e, o) => e.some((x) => x.isIntersecting) && (tell("offer"), o.disconnect()), { threshold: .6 }).observe($("gamelink"));
+let show = () => {};
+if (models.length) {
+  list();
+  const T = await import("three"), { GLTFLoader } = await import("three/addons/loaders/GLTFLoader.js"), { OrbitControls } = await import("three/addons/controls/OrbitControls.js"), { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
+  const canvas = $("view"), r = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }), scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .01, 1000), ctl = new OrbitControls(cam, canvas), loader = new GLTFLoader();
+  r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.toneMapping = T.ACESFilmicToneMapping; scene.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture;
+  ctl.enablePan = ctl.enableZoom = false; ctl.autoRotate = !matchMedia("(prefers-reduced-motion:reduce)").matches; ctl.autoRotateSpeed = 1.2; ctl.addEventListener("start", () => { ctl.autoRotate = false; tell("turn"); });
+  let shown, turn = 0;
+  const load = async (u) => { for (let i = 0; ; i++) try { return (await loader.loadAsync(u)).scene; } catch (e) { if (i === 2) throw e; await new Promise((f) => setTimeout(f, 900)); } };
+  show = async () => {
+    const m = models[now], mine = ++turn; $("note").textContent = `Loading ${m.name}…`;
+    const g = await load(m.file).catch(() => null); if (mine !== turn) return;
+    if (!g) { $("note").textContent = `${m.name} did not load. Tap it again in a moment.`; return; }
+    if (shown) scene.remove(shown); scene.add(shown = g);
+    const b = new T.Box3().setFromObject(g), c = b.getCenter(new T.Vector3()), R = b.getSize(new T.Vector3()).length() / 2, a = canvas.clientWidth / canvas.clientHeight, d = R / Math.sin(Math.PI / 12) / Math.min(1, a) * .96;
+    ctl.target.copy(c); cam.near = d / 100; cam.far = d * 10; cam.updateProjectionMatrix(); cam.position.set(c.x + d * .55, c.y + d * .3, c.z + d * .78); ctl.update(); $("note").textContent = `${m.name}. Drag to turn.`; window.loaded = m.name;
+  };
+  r.setAnimationLoop(() => { const w = canvas.clientWidth, h = canvas.clientHeight, p = r.getPixelRatio(); if (canvas.width !== Math.floor(w * p) || canvas.height !== Math.floor(h * p)) { r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); } ctl.update(); r.render(scene, cam); });
+  show();
+}
+</script>
+</html>

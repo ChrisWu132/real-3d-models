@@ -26,6 +26,14 @@ export function count(env, ctx, req, server, msg, res) {
   if (all.length) ctx.waitUntil(env.USAGE.batch(all.map((r) => env.USAGE.prepare(ADD).bind(...r))).catch((e) => console.error(String(e))));
 }
 
+// What people do on the page that shows the models an agent picked. "open" means its script ran.
+const STEPS = new Set(["open", "turn", "choose", "swap", "copy", "offer", "command", "gamelink", "home-offer", "home-gamelink"]);
+export function step(env, ctx, req, server, what) {
+  if (!env.USAGE || !STEPS.has(what)) return;
+  const client = short((req.headers.get("user-agent") || "").split(/[\/\s]/)[0], 40), sameSite = req.headers.get("sec-fetch-site") === "same-origin";
+  ctx.waitUntil(env.USAGE.prepare(ADD).bind(new Date().toISOString().slice(0, 10), server, mine(req, env), sameSite ? client : "claim:" + client.slice(0, 34), `page:step:see:${what}`).run().catch((e) => console.error(String(e))));
+}
+
 // numbers.mjs looks for this header to see that our address is still right. Only we get it.
 export function known(res, req, env) {
   if (!mine(req, env)) return res;
