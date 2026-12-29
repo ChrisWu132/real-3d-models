@@ -35,7 +35,7 @@ test("3d: a word in a name must not return the wrong object, and every source is
   const r = (await call(models, "get_3d_models", { items: ["sack", "fallen leaves", "roof tiles", "radiator", "mountain", "toilet"] })).structuredContent;
   assert.deepEqual(r.missing.map((m) => m.asked), ["sack", "fallen leaves", "roof tiles", "radiator", "mountain"]);
   const all = async (items) => { const { models: found, missing } = (await call(models, "get_3d_models", { items })).structuredContent; return [found.map((m) => [m.asked, m.id, !m.note]), missing.map((m) => m.asked)]; };
-  assert.deepEqual(await all(["truck", "hand truck", "warehouse", "mug", "dead tree"]), [[["truck", "blue_pickup_truck", true], ["hand truck", "hand_truck", true], ["warehouse", "industrial_metal_warehouse", true], ["mug", "coffee_mug", true], ["dead tree", "dead_tree_trunk_02", true]], []]);
+  assert.deepEqual(await all(["truck", "hand truck", "warehouse", "mug", "dead tree"]), [[["truck", "electric_pickup_truck", true], ["hand truck", "hand_truck", true], ["warehouse", "industrial_metal_warehouse", true], ["mug", "coffee_mug", true], ["dead tree", "dead_tree_trunk_02", true]], []]);
   assert.deepEqual((await all(["fire truck", "hand", "fire", "judge", "floor", "school", "hot dog", "remote control", "steering wheel", "ice cream cone", "lion"]))[0], []);
   assert.deepEqual((await all(["horse"]))[0], [["horse", "horse_statue_01", false]]);
   assert.match(r.models[0].full_quality, /^https:\/\/mint\.gg\//);
