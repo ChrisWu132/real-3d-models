@@ -4,19 +4,21 @@ import sharp from "sharp";
 
 const picture = async (svg, w, h) => new Uint8Array(await sharp(Buffer.from(svg)).resize(w, h).composite([{ input: { create: { width: w, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 }, noise: { type: "gaussian", mean: 128, sigma: 34 } } }, blend: "soft-light" }]).removeAlpha().png().toBuffer());
 
-// parts: [{ pos, uv, idx, image?, color?, rough? }]
+// parts: [{ pos, uv, idx, image?, color?, rough?, cut?, normal? }], cut = the image has holes, normal = do not work it out from the faces
 function model(name, parts) {
   const doc = new Document(), buf = doc.createBuffer(), mesh = doc.createMesh(name);
   for (const p of parts) {
-    const normal = new Float32Array(p.pos.length), at = (i) => p.pos.slice(i * 3, i * 3 + 3);
+    let normal = new Float32Array(p.pos.length); const at = (i) => p.pos.slice(i * 3, i * 3 + 3);
     for (let i = 0; i < p.idx.length; i += 3) {
       const [a, b, c] = [at(p.idx[i]), at(p.idx[i + 1]), at(p.idx[i + 2])], u = b.map((v, k) => v - a[k]), w = c.map((v, k) => v - a[k]);
       const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
       for (const j of [0, 1, 2]) for (const k of [0, 1, 2]) normal[p.idx[i + j] * 3 + k] += n[k];
     }
     for (let i = 0; i < normal.length; i += 3) { const l = Math.hypot(normal[i], normal[i + 1], normal[i + 2]) || 1; for (const k of [0, 1, 2]) normal[i + k] /= l; }
-    const mat = doc.createMaterial(name).setRoughnessFactor(p.rough ?? 0.95).setMetallicFactor(0).setBaseColorFactor([...(p.color || [1, 1, 1]), 1]).setDoubleSided(true);
+    if (p.normal) normal = new Float32Array(p.normal);
+    const mat = doc.createMaterial(p.cut ? name + "_needles" : name).setRoughnessFactor(p.rough ?? 0.95).setMetallicFactor(0).setBaseColorFactor([...(p.color || [1, 1, 1]), 1]).setDoubleSided(true);
     if (p.image) mat.setBaseColorTexture(doc.createTexture(name).setImage(p.image).setMimeType("image/png"));
+    if (p.cut) mat.setAlphaMode("MASK").setAlphaCutoff(0.4);
     const set = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buf);
     mesh.addPrimitive(doc.createPrimitive().setMaterial(mat).setIndices(set("SCALAR", new Uint32Array(p.idx))).setAttribute("POSITION", set("VEC3", new Float32Array(p.pos))).setAttribute("NORMAL", set("VEC3", normal)).setAttribute("TEXCOORD_0", set("VEC2", new Float32Array(p.uv))));
   }
@@ -62,4 +64,42 @@ function mug() {
   }, { color: [0.86, 0.84, 0.79], rough: 0.28 });
   return model("coffee_mug", [round(outside, 64, { color: [0.86, 0.84, 0.79], rough: 0.28 }), round([[0, 0.0785], [0.0369, 0.0785]], 64, { color: [0.055, 0.022, 0.009], rough: 0.12 }), handle]);
 }
-export const make = { rug, persian_rug: persian, coffee_mug: mug };
+
+// A 7 m conifer: a bent-looking trunk and rings of drooping boughs, each two crossed cards with a picture of needles on them.
+async function pine() {
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647), mix = (a, b) => a + (b - a) * rnd();
+  const greens = ["#2f4a2a", "#3a5a31", "#456a3a", "#28402a", "#557a45"], needles = [];
+  const twig = (x, y, angle, long) => { // a thin stem with needles on both sides
+    const dx = Math.cos(angle), dy = Math.sin(angle); needles.push(`<path d="M${x} ${y}l${dx * long} ${dy * long}" stroke="#4d3a28" stroke-width="5"/>`);
+    for (let s = 0; s < long + 14; s += 3.2) for (const side of [-1, 1]) { const a = angle + side * mix(0.45, 0.95), l = mix(20, 32) * (1 - 0.35 * s / long); needles.push(`<path d="M${(x + dx * s).toFixed(1)} ${(y + dy * s).toFixed(1)}l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}" stroke="${greens[Math.floor(rnd() * 5)]}" stroke-width="${mix(3, 5).toFixed(1)}"/>`); }
+  };
+  for (let x = 90; x < 930; x += 105) for (const side of [-1, 1]) twig(x, 256, side * mix(0.6, 0.85), Math.min(250, (980 - x) * 0.42 + 30) * mix(0.8, 1) * Math.min(1, 0.45 + x / 400));
+  twig(10, 256, 0, 960);
+  const image = new Uint8Array(await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 512" stroke-linecap="round">${needles.join("")}</svg>`)).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="512"><defs><linearGradient id="g"><stop stop-color="#0a1008" stop-opacity=".88"/><stop offset=".5" stop-color="#0a1008" stop-opacity=".45"/><stop offset="1" stop-color="#0a1008" stop-opacity="0"/></linearGradient></defs><rect width="1024" height="512" fill="url(#g)"/></svg>`), blend: "atop" }]).png().toBuffer()); // darker near the trunk
+  const bark = await picture(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 1024"><rect width="256" height="1024" fill="#5b4636"/>${Array.from({ length: 420 }, () => `<path d="M${mix(0, 256)} ${mix(0, 1024)}q${mix(-8, 8)} 20 ${mix(-4, 4)} ${mix(24, 70)}" stroke="${rnd() < 0.5 ? "#3a2b20" : "#7a6350"}" stroke-width="${mix(2, 7)}" fill="none"/>`).join("")}</svg>`, 256, 1024);
+  const H = 7, wood = (u, v) => { const a = -u * 2 * Math.PI, r = 0.15 * (1 - v) ** 0.9 + 0.006 + 0.07 * Math.exp(-v * 45); return [Math.cos(a) * r * (1 + 0.06 * Math.sin(a * 5)), v * H * 0.985, Math.sin(a) * r]; };
+  const f = { pos: [], uv: [], idx: [], normal: [], image, cut: true, rough: 0.9 };
+  const bough = (y, angle, long, rise) => {
+    const c = Math.cos(angle), s = Math.sin(angle), wide = Math.min(0.6, long * 0.34 + 0.05);
+    for (const tilt of [mix(0.25, 0.5), -mix(0.25, 0.5)]) {
+      const n = f.pos.length / 3;
+      for (let i = 0; i <= 4; i++) for (const side of [-1, 1]) {
+        const t = i / 4, out = t * long, up = rise * out - 0.34 * long * t * t + 0.1 * long * t ** 4, w = side * wide * Math.cos(tilt), h = side * wide * Math.sin(tilt) - 0.06 * long;
+        const p = [c * out - s * w, y + up + h * Math.min(1, t * 3), s * out + c * w]; f.pos.push(...p); f.uv.push(t, side < 0 ? 0 : 1);
+        const q = [p[0] / long, 0.9 + side * tilt * -0.5, p[2] / long], l = Math.hypot(...q); f.normal.push(...q.map((k) => k / l)); // the top of each bough catches the light
+      }
+      for (let i = 0; i < 4; i++) { const a = n + i * 2; f.idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+  };
+  for (let y = 1.35, ring = 0; y < H - 0.3; ring++) {
+    const k = (y - 1.35) / (H - 1.35), long = (1.65 * (1 - k) ** 0.85 + 0.12) * (ring % 2 ? 0.86 : 1), count = Math.round(5 + 4 * (1 - k));
+    for (let i = 0; i < count; i++) bough(y + mix(-0.08, 0.08), ((i + mix(-0.25, 0.25)) / count) * 2 * Math.PI + ring * 2.4, long * mix(0.75, 1.1), 0.1 + 0.6 * k ** 2);
+    y += 0.33 - 0.17 * k;
+  }
+  for (const a of [0, 1.05, 2.1]) { // the tip stands straight up
+    const n = f.pos.length / 3, c = 0.1 * Math.cos(a), s = 0.1 * Math.sin(a);
+    f.pos.push(-c, H - 0.5, -s, c, H - 0.5, s, -c * 0.6, H, -s * 0.6, c * 0.6, H, s * 0.6); f.uv.push(0.55, 0.2, 0.55, 0.8, 1, 0.2, 1, 0.8); f.normal.push(-s, 0.9, c, -s, 0.9, c, -s, 0.9, c, -s, 0.9, c); f.idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2);
+  }
+  return model("pine_tree", [sheet(14, 24, wood, { image: bark }), f]);
+}
+export const make = { rug, persian_rug: persian, coffee_mug: mug, pine_tree: pine };
