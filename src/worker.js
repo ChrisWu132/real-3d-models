@@ -77,7 +77,7 @@ function getModels({ items, max_triangles }) {
 const TOOLS = [
   {
     name: "get_3d_models", title: "Get real 3D models",
-    description: "Get real, textured 3D models (GLB, glTF) for a scene or game: furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings, electronics, bathroom and kitchen fittings, people, animals, medieval tavern and dungeon props (barrels, wooden tables and chairs, candles, crates, chests) and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image and one shell command that downloads every GLB file, and one that puts the models inside a single HTML file (needed in Claude chats and artifacts, where links are blocked). CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
+    description: "Get real, textured 3D models (GLB, glTF) for a scene or game: furniture, plants, trees, rocks, lamps, tools, food, containers, vehicles, buildings, electronics, bathroom and kitchen fittings, people, animals, medieval tavern and dungeon props (barrels, wooden tables and chairs, candles, crates, chests) and other everyday props. Pass everything the scene needs in one call. Returns the closest match for each item with size in metres, triangle count, a preview image, a web page where the user can turn the picked models and swap them, one shell command that downloads every GLB file, and one that puts the models inside a single HTML file (needed in Claude chats and artifacts, where links are blocked). CC0, free for commercial use, no key. Use it when a three.js, Babylon.js, Godot or Blender scene needs real models, or when boxes and cylinders look cheap.",
     inputSchema: {
       type: "object", required: ["items"], additionalProperties: false,
       properties: {
@@ -89,7 +89,7 @@ const TOOLS = [
   },
   {
     name: "search_3d_models", title: "Search 3D models",
-    description: "Search the CC0 3D model library by object name and compare candidates by size, triangle count and preview image. Use it to pick a different model than get_3d_models chose; pass the chosen id or name back to get_3d_models to get the files.",
+    description: "Search the CC0 3D model library by object name and compare candidates by size, triangle count and preview image. Also returns a web page where the user can turn them and choose. Use it to pick a different model than get_3d_models chose; pass the chosen id or name back to get_3d_models to get the files.",
     inputSchema: {
       type: "object", required: ["query"], additionalProperties: false,
       properties: {
@@ -105,7 +105,7 @@ const TOOLS = [
       const results = hits.slice(0, Math.min(Math.max(1, limit | 0), 20)).map((h) => about(h.m));
       return {
         results,
-        ...(results.length && { in_claude_or_one_file: `Claude chats and artifacts block these links. There, pass the chosen name to get_3d_models and follow its steps, which clone the file from GitHub and put it inside the HTML file: git clone -q --depth 1 -b glb --filter=blob:none --sparse https://github.com/ChrisWu132/real-3d-models m3d && git -C m3d sparse-checkout set --no-cone /embed.mjs /glb/${results[0].id}.glb && node m3d/embed.mjs scene.html mymodel=${results[0].id}` }),
+        ...(results.length && { page_for_the_user: `${look(hits.slice(0, 6).map((h) => h.m), [])} shows the first ${Math.min(6, results.length)} in 3D in a browser, so that a person can turn them and choose.`, in_claude_or_one_file: `Claude chats and artifacts block these links. There, pass the chosen name to get_3d_models and follow its steps, which clone the file from GitHub and put it inside the HTML file: git clone -q --depth 1 -b glb --filter=blob:none --sparse https://github.com/ChrisWu132/real-3d-models m3d && git -C m3d sparse-checkout set --no-cone /embed.mjs /glb/${results[0].id}.glb && node m3d/embed.mjs scene.html mymodel=${results[0].id}` }),
         license: LICENSE, credit: CREDIT,
       };
     },
