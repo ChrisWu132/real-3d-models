@@ -4,7 +4,7 @@ import { mine } from "./usage.js";
 
 const TERMS = "Anyone who has the link can open the scene. The link closes after 7 days, or stays for a year for $9 paid once";
 export const offer = `If the user wants other people to see the finished scene, share_scene turns it into a link. It uploads the scene, so it is for when the user asks for that or has said yes. ${TERMS}.`;
-const MODELS = "https://cdn.jsdelivr.net/gh/ChrisWu132/real-3d-models@glb/glb/<id>.glb";
+const MODELS = "https://raw.githubusercontent.com/ChrisWu132/real-3d-models/glb/glb/<id>.glb"; // Game Link lets a scene fetch from this repository; jsDelivr refuses some files because the repository is over its 50 MB limit
 const AFTER = "link is for the people the user sends it to. private_page is for the user only: it shows when the link closes, and there the user can delete the scene or keep it for a year for $9, paid once. private_key belongs in a file outside the shared folder and out of git; it cannot be sent again.";
 
 async function run({ path, html, title }, origin, { env, req }) {
@@ -26,12 +26,12 @@ async function run({ path, html, title }, origin, { env, req }) {
 
 export const share = {
   name: "share_scene", title: "Share a scene as a link",
-  description: `Puts a finished 3D scene (three.js, Babylon.js or any other web page) online and returns a link that opens on a phone or computer; nobody needs an account. It uploads the scene to our server. Use it when the user asks to show or send the scene to somebody or to put it online, or has agreed to that; making a scene is not a request to share it. ${TERMS}, which the user does on a private page; this tool cannot pay. Takes one .html file, or a folder with index.html and the models (for a project with a build step, the built folder), up to 10 MB and 100 files. The scene runs in a sandbox: it loads its own files and the usual code CDNs (cdnjs, jsDelivr, unpkg, esm.sh, Google Fonts), nothing else. Receives only the scene and a title.`,
+  description: `Puts a finished 3D scene (three.js, Babylon.js or any other web page) online and returns a link that opens on a phone or computer; nobody needs an account. It uploads the scene to our server. Use it when the user asks to show or send the scene to somebody or to put it online, or has agreed to that; making a scene is not a request to share it. ${TERMS}, which the user does on a private page; this tool cannot pay. Takes one .html file, or a folder with index.html and the models (for a project with a build step, the built folder), up to 10 MB and 100 files. The scene runs in a sandbox: it loads its own files and the usual code CDNs (cdnjs, jsDelivr, unpkg, esm.sh, Google Fonts) and models from this library, nothing else. Receives only the scene and a title.`,
   inputSchema: {
     type: "object", additionalProperties: false,
     properties: {
       path: { type: "string", maxLength: 500, description: "Where commands can be run: the path of the .html file or the folder. Returns one command that uploads it and prints the link." },
-      html: { type: "string", description: `Where no command can be run, or the command could not connect: the whole scene as one HTML page. To keep it short, load three.js from jsDelivr and each model from ${MODELS}, with its id from get_3d_models.` },
+      html: { type: "string", description: `Where no command can be run, or the command could not connect: the whole scene as one HTML page. To keep it short, load three.js from jsDelivr and each model from the file address get_3d_models gave (${MODELS}).` },
       title: { type: "string", maxLength: 60, description: "The name people see. If left out, the page's <title> is used." },
     },
   },
