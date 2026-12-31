@@ -25,10 +25,10 @@ export function strings(v, name, max, len = 80) {
   return v;
 }
 
-// tools: [{ name, title, description, inputSchema, annotations, run(args, origin) }]
+// tools: [{ name, title, description, inputSchema, annotations, run(args, origin, { env, req }) }]
 // pages: { "/x.json": (url) => data } for our own pages.
 export const server = ({ info, instructions, tools, pages = {} }) => ({
-  async handle(msg, origin) {
+  async handle(msg, origin, ctx) {
     const { id, method, params = {} } = msg;
     if (id === undefined) return null;
     const ok = (result) => ({ jsonrpc: "2.0", id, result });
@@ -39,7 +39,7 @@ export const server = ({ info, instructions, tools, pages = {} }) => ({
     const tool = tools.find((t) => t.name === params.name);
     if (!tool) return { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown tool: ${params.name}` } };
     try {
-      const out = await tool.run(params.arguments || {}, origin);
+      const out = await tool.run(params.arguments || {}, origin, ctx);
       return ok({ content: [{ type: "text", text: JSON.stringify(out) }], structuredContent: out });
     } catch (e) {
       if (!(e instanceof BadInput)) console.error(e.stack || String(e));
@@ -56,7 +56,7 @@ export const server = ({ info, instructions, tools, pages = {} }) => ({
     if (req.method !== "POST") return new Response("Use POST (MCP streamable HTTP).", { status: 405, headers: { ...CORS, allow: "POST, OPTIONS" } });
     const msg = await req.json().catch(() => null);
     if (!msg || typeof msg !== "object" || Array.isArray(msg)) return Response.json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Send one JSON-RPC message." } }, { status: 400, headers: CORS });
-    const res = await this.handle(msg, origin);
+    const res = await this.handle(msg, origin, { env, req });
     count(env, ctx, req, info.name, msg, res);
     return res ? Response.json(res, { headers: CORS }) : new Response(null, { status: 202, headers: CORS });
   },

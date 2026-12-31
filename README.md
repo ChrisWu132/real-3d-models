@@ -32,6 +32,7 @@ The 764 files are on the [`glb` branch](https://github.com/ChrisWu132/real-3d-mo
 
 - `get_3d_models(items, max_triangles)`: everything the scene needs in one call.
 - `search_3d_models(query)`: compare candidates for one object.
+- `share_scene(path or html, title)`: put a finished scene online as a link, when you ask for it. Anyone with the link can open it. It closes after 7 days; $9 once keeps it for a year. The upload goes to [Game Link](https://anvolworks.com/game-link).
 
 The answer also has a page for you: [turn the models in the browser and swap the ones you do not like](https://anvolworks.com/3d-models/see?m=dome_camping_tent,hiking_backpack,german_shepherd_dog,campfire_logs).
 

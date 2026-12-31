@@ -1,6 +1,7 @@
 import { server, READ_ONLY, BadInput, strings } from "./mcp.js";
 import { index, find } from "./match.js";
 import catalog from "./catalog.js";
+import { offer, share } from "./share.js";
 
 const LICENSE = "CC0 1.0 (public domain). Free for commercial use, no credit required.";
 const CREDIT = "Most models are made by Poly Haven (polyhaven.com); the rest are CC0 from Mint (AI-generated, mint.gg), museum scans uploaded to Sketchfab, and a few we built from code. All reduced by us for the web. full_quality links to each source. Not affiliated with or endorsed by any of them.";
@@ -68,6 +69,7 @@ function getModels({ items, max_triangles }) {
       in_claude_or_one_file: oneFile(models),
       download: `curl -fsS --http1.1 --retry 3 --fail-early --create-dirs ${ids.map((id) => `-o "models/${id}.glb" "${FILES}/glb/${id}.glb"`).join(" ")}`,
       how_to_use: "Each model is one .glb with its textures inside. Load it with three.js GLTFLoader, Babylon.js, Godot or Blender. Sizes are in metres. For close-ups, full_quality links to the source; Poly Haven models have 2k to 8k textures there.",
+      share: offer,
     }),
     ...(missing.length && { missing_note: "No good match for these. Use a related model only if the user agrees; otherwise say it is not available." }),
     license: LICENSE, credit: CREDIT,
@@ -110,9 +112,10 @@ const TOOLS = [
       };
     },
   },
+  share,
 ];
 export default server({
   pages: { "/see.json": see },
-  info: { name: "real-3d-models", title: "Real 3D Models", version: "0.2.0" },
-  instructions: `Textured 3D models (GLB) for scenes and games: ${Object.keys(catalog).length} models of furniture, plants, trees, rocks, lamps, tools, food, containers, people, animals, vehicles, buildings and other everyday props. Use it when a three.js, Babylon.js, Godot or Blender scene needs real objects in place of boxes and cylinders. Call get_3d_models once with up to 12 objects; it returns the closest match for each, with size in metres, triangle count, a preview image and a download command. search_3d_models compares candidates for one object. A match that is not exact says so, and objects it does not have are listed as missing. CC0, free for commercial use. No account or key.`, tools: TOOLS,
+  info: { name: "real-3d-models", title: "Real 3D Models", version: "0.3.0" },
+  instructions: `Textured 3D models (GLB) for scenes and games: ${Object.keys(catalog).length} models of furniture, plants, trees, rocks, lamps, tools, food, containers, people, animals, vehicles, buildings and other everyday props. Use it when a three.js, Babylon.js, Godot or Blender scene needs real objects in place of boxes and cylinders. Call get_3d_models once with up to 12 objects; it returns the closest match for each, with size in metres, triangle count, a preview image and a download command. search_3d_models compares candidates for one object. share_scene puts a finished scene online as a link, when the user wants other people to see it. A match that is not exact says so, and objects it does not have are listed as missing. CC0, free for commercial use. No account or key.`, tools: TOOLS,
 });
