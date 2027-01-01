@@ -9,7 +9,7 @@ test("share: with a path nothing is uploaded, the caller gets a command, and our
   const r = (await ask("share_scene", { path: "a.html" }, env)).structuredContent;
   assert.match(r.run, /from=3d-tool'$/); assert.equal(r.status, "not online yet"); assert.equal(r.link, undefined); assert.match(r.then, /anyone who has the link.*7 days.*\$9/);
   assert.deepEqual(sent, { url: "https://game-sounds.inside/mcp?from=3d-tool", ip: "7.7.7.7", args: { path: "a.html" } });
-  assert.match((await ask("share_scene", { path: "a.html" }, env, "?us=1")).structuredContent.run, /from=3d-tool&us=1'$/);
+  assert.match((await ask("share_scene", { path: "a.html" }, env, "?us=1")).structuredContent.run, /from=3d-tool&us=1'$/); assert.match(sent.url, /\?from=3d-tool&us=1$/);
 });
 test("share: a refusal is passed on, and when Game Link is away only sharing stops", async () => {
   assert.equal((await ask("share_scene", {}, answers({ isError: true, content: [{ type: "text", text: "Give either path or html." }] }))).content[0].text, "Give either path or html.");

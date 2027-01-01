@@ -10,7 +10,7 @@ const AFTER = "link is for the people the user sends it to. Three things the use
 async function run({ path, html, title }, origin, { env, req }) {
   let out;
   try {
-    const r = await env.GAME_LINK.fetch("https://game-sounds.inside/mcp?from=3d-tool", { method: "POST", headers: { "x-visitor": req.headers.get("cf-connecting-ip") || "none" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "publish_game", arguments: { path, html, title } } }) });
+    const r = await env.GAME_LINK.fetch(`https://game-sounds.inside/mcp?from=3d-tool${mine(req, env) ? "&us=1" : ""}`, { method: "POST", headers: { "x-visitor": req.headers.get("cf-connecting-ip") || "none" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "publish_game", arguments: { path, html, title } } }) });
     out = (await r.json()).result;
   } catch (e) { console.error("game-link:", String(e)); }
   if (!out) throw new BadInput("Sharing does not answer right now, so nothing was uploaded. Try again in a few minutes. Finding models still works.");
